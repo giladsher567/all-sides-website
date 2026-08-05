@@ -1,0 +1,150 @@
+[
+  {
+    "name": "שיחה מקומית",
+    "url": "https://www.mekomit.co.il",
+    "rss_url": "https://www.mekomit.co.il/feed/",
+    "bias_security": -2,
+    "sector": "secular",
+    "ownership": "עמותה",
+    "confidence": "high",
+    "access": "rss",
+    "active": true
+  },
+  {
+    "name": "זמן ישראל",
+    "url": "https://www.zman.co.il",
+    "rss_url": "https://www.zman.co.il/feed/",
+    "bias_security": -1,
+    "sector": "secular",
+    "ownership": "Times of Israel",
+    "confidence": "med",
+    "access": "rss",
+    "active": true
+  },
+  {
+    "name": "ynet",
+    "url": "https://www.ynet.co.il",
+    "rss_url": "https://www.ynet.co.il/Integration/StoryRss2.xml",
+    "bias_security": 0,
+    "sector": "secular",
+    "ownership": "נוני מוזס",
+    "confidence": "med",
+    "access": "rss",
+    "active": true
+  },
+  {
+    "name": "וואלה",
+    "url": "https://news.walla.co.il",
+    "rss_url": "https://rss.walla.co.il/feed/1?type=main",
+    "bias_security": 0,
+    "sector": "secular",
+    "ownership": "קבוצת ישראל-קנדה",
+    "confidence": "low",
+    "access": "rss",
+    "active": true
+  },
+  {
+    "name": "גלובס",
+    "url": "https://www.globes.co.il",
+    "rss_url": "https://www.globes.co.il/webservice/rss/rssfeeder.asmx/FeederNode?iID=2",
+    "bias_security": 0,
+    "sector": "secular",
+    "ownership": "אלונה בר-און",
+    "confidence": "med",
+    "access": "rss",
+    "active": true
+  },
+  {
+    "name": "ישראל היום",
+    "url": "https://www.israelhayom.co.il",
+    "rss_url": "https://www.israelhayom.co.il/rss.xml",
+    "bias_security": 1,
+    "sector": "secular",
+    "ownership": "משפחת אדלסון",
+    "confidence": "high",
+    "access": "rss",
+    "active": true
+  },
+  {
+    "name": "סרוגים",
+    "url": "https://www.srugim.co.il",
+    "rss_url": "https://www.srugim.co.il/feed",
+    "bias_security": 1,
+    "sector": "dati",
+    "ownership": "פרטי",
+    "confidence": "med",
+    "access": "rss",
+    "active": true
+  },
+  {
+    "name": "ערוץ 7",
+    "url": "https://www.inn.co.il",
+    "rss_url": "https://www.inn.co.il/Rss.aspx",
+    "bias_security": 2,
+    "sector": "dati",
+    "ownership": "פרטי (ציונות דתית)",
+    "confidence": "high",
+    "access": "rss",
+    "active": true
+  },
+  {
+    "name": "ערוץ 14",
+    "url": "https://now14.co.il",
+    "rss_url": "https://now14.co.il/feed/",
+    "bias_security": 2,
+    "sector": "secular",
+    "ownership": "יצחק מירילאשווילי",
+    "confidence": "high",
+    "access": "rss",
+    "active": true
+  },
+
+  {
+    "name": "הארץ",
+    "url": "https://www.haaretz.co.il",
+    "rss_url": "",
+    "bias_security": -2,
+    "sector": "secular",
+    "ownership": "משפחת שוקן",
+    "confidence": "high",
+    "access": "none",
+    "active": false,
+    "note": "TODO: הפידים שנוסו החזירו 0 items / 404. הארץ מגביל RSS (paywall). למצוא URL תקין או scraping."
+  },
+  {
+    "name": "מעריב",
+    "url": "https://www.maariv.co.il",
+    "rss_url": "https://www.maariv.co.il/Rss/RssFeedsMivzakiChadashot",
+    "bias_security": 0,
+    "sector": "secular",
+    "ownership": "IDB / עובדיה",
+    "confidence": "low",
+    "access": "rss",
+    "active": false,
+    "note": "TODO: 308 redirect — למצוא את ה-URL הסופי אחרי ההפניה."
+  },
+  {
+    "name": "כלכליסט",
+    "url": "https://www.calcalist.co.il",
+    "rss_url": "https://www.calcalist.co.il/GeneralRSS/0,16335,L-3674,00.xml",
+    "bias_security": 0,
+    "sector": "secular",
+    "ownership": "קבוצת ידיעות",
+    "confidence": "med",
+    "access": "scrape",
+    "active": false,
+    "note": "TODO: 403 — חוסם User-Agent. אולי headers אחרים או scraping."
+  },
+  {
+    "name": "כיכר השבת",
+    "url": "https://www.kikar.co.il",
+    "rss_url": "",
+    "bias_security": 1,
+    "sector": "haredi",
+    "ownership": "פרטי",
+    "confidence": "med",
+    "access": "none",
+    "active": false,
+    "note": "TODO: 404 על /rss — למצוא את כתובת הפיד הנכונה."
+  }
+]

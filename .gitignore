@@ -28,3 +28,12 @@ yarn-error.log*
 
 # typescript
 *.tsbuildinfo
+
+# פלט הקימפול של ה-ingestion (נבנה מחדש בכל הרצה)
+/.ingest-build/
+
+# snapshot להרצת clustering מקומית — תוצר בדיקה, לא קוד
+lib/snapshot.json
+
+# מטמון embeddings מקומי לכיול (לא קוד)
+scripts/.emb-cache.json

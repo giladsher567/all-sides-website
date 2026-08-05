@@ -1,0 +1,39 @@
+name: ingest
+
+# שאיבת החדשות התקופתית. רצה כאן ולא באתר עצמו: אין תקרת זמן (ל-job יש 6 שעות),
+# ואין צורך להעיר את שרת האתר. הכתיבה היא ישירות ל-Supabase.
+
+on:
+  schedule:
+    # כל 30 דקות. שים לב: התזמון של GitHub לא מדויק — בשעות עומס יש עיכוב של
+    # 5-20 דקות. לפיד חדשות זה בסדר. להורדת תדירות: "0 * * * *" (כל שעה).
+    - cron: "*/30 * * * *"
+  workflow_dispatch: # הרצה ידנית מטאב Actions
+
+# שתי ריצות במקביל היו יוצרות אשכולות כפולים על אותן כתבות.
+# ריצה חדשה ממתינה לקודמת במקום לרוץ לצידה.
+concurrency:
+  group: ingest
+  cancel-in-progress: false
+
+jobs:
+  ingest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20 # רשת ביטחון מול פיד תקוע
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - run: npm ci
+
+      - name: הרצת ingestion
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: npm run ingest

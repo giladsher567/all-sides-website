@@ -13,7 +13,7 @@ create table if not exists sources (
   sector        text not null check (sector in ('secular','dati','haredi','arab')),
   ownership     text default '',
   confidence    text not null check (confidence in ('high','med','low')),
-  access        text not null default 'rss' check (access in ('rss','scrape','none')),
+  access        text not null default 'rss' check (access in ('rss','scrape','none','gnews')),
   active        boolean not null default true
 );
 
@@ -22,6 +22,7 @@ create table if not exists clusters (
   id                   uuid primary key default gen_random_uuid(),
   representative_title text not null,
   centroid             vector(768),
+  topic                text,        -- נושא לניווט (מסווג ע"י LLM); ראה TOPICS ב-lib/gemini.ts
   article_count        int not null default 0,
   source_count         int not null default 0,
   first_seen_at        timestamptz not null default now(),
@@ -45,6 +46,32 @@ create index if not exists idx_articles_cluster on articles(cluster_id);
 create index if not exists idx_articles_fetched on articles(fetched_at);
 create index if not exists idx_clusters_updated on clusters(last_updated_at);
 
--- חיפוש דמיון וקטורי (cosine) על centroids
-create index if not exists idx_clusters_centroid
-  on clusters using ivfflat (centroid vector_cosine_ops) with (lists = 100);
+-- הערה: אינדקס ivfflat על centroids הושמט ל-v1 (קנה מידה קטן — חישוב cosine ב-JS
+-- על אשכולות חלון-48ש' מספיק). להוסיף בעתיד אם הנפח גדל:
+-- create index on clusters using hnsw (centroid vector_cosine_ops);
+
+
+-- === הרשאות ===
+-- האתר קורא בלבד, ולכן הוא משתמש במפתח anon החלש — לא ב-service_role.
+-- service_role עוקף RLS לחלוטין ולכן הוא נשאר רק ב-GitHub Actions, שם באמת כותבים.
+-- התוצאה: גם אם המפתח שב-Vercel ידלוף, אי אפשר לכתוב או למחוק איתו.
+--
+-- הנתונים כאן פומביים ממילא (הם מוצגים לכל גולש), ולכן SELECT פתוח הוא לא ויתור.
+
+alter table sources  enable row level security;
+alter table clusters enable row level security;
+alter table articles enable row level security;
+
+-- הרשאות ברירת המחדל של Supabase כוללות את זה, אבל מפורש עדיף על משתמע
+grant select on sources, clusters, articles to anon, authenticated;
+
+drop policy if exists "public read sources"  on sources;
+drop policy if exists "public read clusters" on clusters;
+drop policy if exists "public read articles" on articles;
+
+create policy "public read sources"  on sources  for select to anon, authenticated using (true);
+create policy "public read clusters" on clusters for select to anon, authenticated using (true);
+create policy "public read articles" on articles for select to anon, authenticated using (true);
+
+-- שים לב: לא הוגדרו policies ל-insert/update/delete בכוונה.
+-- בלי policy, RLS חוסם את הפעולה — ולכן anon לא יכול לשנות כלום.

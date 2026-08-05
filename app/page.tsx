@@ -1,22 +1,110 @@
-import StoryCard from "@/components/StoryCard";
-import { mockClusters } from "@/lib/mockData";
+import Feed from "@/components/Feed";
+import { Cluster } from "@/lib/types";
+import { supabaseAnon } from "@/lib/supabase";
 
-// כרגע מציג נתוני דמה. יוחלף בקריאה ל-Supabase ברגע שה-ingestion עובד.
-export default function Home() {
-  const clusters = mockClusters;
+// נקרא חי מ-Supabase. ISR: מתרענן כל 2 דקות (ה-ingestion רץ כל ~30 דק').
+export const revalidate = 120;
+
+// ציון טרנדינג: כיסוי (מספר מקורות) מדורג בדעיכת זמן — סיפורים חמים עם כיסוי רחב עולים.
+function trendingScore(c: Cluster): number {
+  const hoursAgo = Math.max(0, (Date.now() - new Date(c.lastUpdatedAt).getTime()) / 3600000);
+  return c.sourceCount / (1 + hoursAgo / 6);
+}
+
+// כשל DB לא נבלע בשקט: מוחזר כ-error כדי שהמסך יבדיל בין "אין חדשות" ל"ה-DB נפל".
+interface FeedData {
+  clusters: Cluster[];
+  error: string | null;
+}
+
+async function getClusters(): Promise<FeedData> {
+  let db;
+  try {
+    db = supabaseAnon(); // קריאה בלבד — service_role לא נדרש כאן
+  } catch (e) {
+    // env vars חסרים — תקלת הגדרה, לא תקלת נתונים
+    console.error("getClusters config:", e);
+    return { clusters: [], error: "config" };
+  }
+
+  const { data, error } = await db
+    .from("clusters")
+    .select(
+      "id, representative_title, source_count, last_updated_at, topic, " +
+        "articles(id, source_id, title, url, sources(id, name, url, rss_url, bias_security, sector, ownership, confidence))"
+    )
+    .gte("source_count", 2)
+    .order("last_updated_at", { ascending: false })
+    .limit(120);
+
+  if (error) {
+    console.error("getClusters:", error.message);
+    return { clusters: [], error: "db" };
+  }
+
+  /* eslint-disable @typescript-eslint/no-explicit-any */
+  const clusters: Cluster[] = (data || []).map((c: any) => ({
+    id: c.id,
+    representativeTitle: c.representative_title,
+    sourceCount: c.source_count,
+    lastUpdatedAt: c.last_updated_at,
+    topic: c.topic ?? undefined,
+    articles: (c.articles || []).map((a: any) => ({
+      id: a.id,
+      sourceId: a.source_id,
+      title: a.title,
+      url: a.url,
+      publishedAt: "",
+      source: {
+        id: a.sources?.id,
+        name: a.sources?.name,
+        url: a.sources?.url,
+        rssUrl: a.sources?.rss_url,
+        biasSecurity: a.sources?.bias_security,
+        sector: a.sources?.sector,
+        ownership: a.sources?.ownership,
+        confidence: a.sources?.confidence,
+      },
+    })),
+  }));
+  /* eslint-enable @typescript-eslint/no-explicit-any */
+
+  return {
+    clusters: clusters.sort((a, b) => trendingScore(b) - trendingScore(a)).slice(0, 60),
+    error: null,
+  };
+}
+
+export default async function Home() {
+  const { clusters, error } = await getClusters();
+  const dateStr = new Date().toLocaleDateString("he-IL", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
 
   return (
     <div className="container">
-      <header className="site-header">
-        <h1>כל הצדדים</h1>
-        <p>אותו אירוע, מכל נקודות המבט — שמאל, מרכז וימין זה לצד זה.</p>
+      <header className="masthead">
+        <div className="masthead-kicker">כל נקודות המבט · מקור אחד</div>
+        <h1 className="masthead-title">כל הצדדים</h1>
+        <p className="masthead-tagline">אותו אירוע, כפי שכל צד מספר אותו</p>
+        <div className="masthead-date">{dateStr}</div>
       </header>
 
-      <main>
-        {clusters.map((cluster) => (
-          <StoryCard key={cluster.id} cluster={cluster} />
-        ))}
-      </main>
+      {error ? (
+        <div className="notice notice-error" role="alert">
+          <strong>הפיד לא זמין כרגע.</strong>
+          <span>
+            {error === "config"
+              ? "האתר לא מוגדר נכון — חסרים פרטי החיבור למסד הנתונים."
+              : "לא הצלחנו להתחבר למסד הנתונים. זו תקלה זמנית — נסו לרענן בעוד כמה דקות."}
+          </span>
+        </div>
+      ) : (
+        <Feed clusters={clusters} />
+      )}
     </div>
   );
 }

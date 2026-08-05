@@ -1,142 +1,265 @@
 :root {
-  --bg: #0f1115;
-  --card: #1a1d24;
-  --border: #2a2e38;
-  --text: #e8eaed;
-  --text-dim: #9aa0ab;
+  --paper: #faf8f3;        /* רקע נייר חם */
+  --ink: #1a1815;          /* טקסט כהה */
+  --ink-soft: #55514a;     /* טקסט משני */
+  --ink-mute: #8a8479;     /* מטא */
+  --rule: #e2ddd2;         /* קווים מפרידים */
+  --rule-strong: #1a1815;  /* קו masthead */
 
-  /* פלטת ההטיה — ניתנת לשינוי. כרגע קונבנציה בינ"ל: שמאל כחול, ימין אדום. */
-  --left: #2f6fed;
-  --center: #8b8f99;
-  --right: #e0453a;
+  /* פלטת הטיה — גוונים עיתונאיים מעט מרוככים */
+  --left: #1d4ed8;
+  --center: #9b968b;
+  --right: #c81e1e;
+
+  --font-serif: Georgia, "Times New Roman", serif;
+  --font-sans: system-ui, sans-serif;
 }
 
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 
-html,
-body {
-  background: var(--bg);
-  color: var(--text);
-  font-family: "Segoe UI", "Rubik", Arial, sans-serif;
-  line-height: 1.5;
-}
-
-a {
-  color: inherit;
-  text-decoration: none;
-}
+a { color: inherit; text-decoration: none; }
 
 .container {
   max-width: 720px;
   margin: 0 auto;
-  padding: 24px 16px 64px;
+  padding: 0 20px 80px;
 }
 
-.site-header {
-  border-bottom: 1px solid var(--border);
-  padding: 20px 0;
-  margin-bottom: 24px;
+/* ===== Masthead ===== */
+.masthead {
+  text-align: center;
+  padding: 30px 0 16px;
+  border-bottom: 3px double var(--rule-strong);
+  margin-bottom: 4px;
 }
-.site-header h1 {
-  font-size: 22px;
-  font-weight: 700;
+.masthead-kicker {
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  color: var(--ink-mute);
+  text-transform: uppercase;
+  margin-bottom: 10px;
 }
-.site-header p {
-  color: var(--text-dim);
-  font-size: 14px;
-  margin-top: 4px;
+.masthead-title {
+  font-family: var(--font-serif);
+  font-weight: 900;
+  font-size: 52px;
+  line-height: 1;
+  letter-spacing: -0.01em;
 }
-
-/* --- כרטיס סיפור --- */
-.card {
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 16px;
-  margin-bottom: 14px;
+.masthead-tagline {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 16px;
+  color: var(--ink-soft);
+  margin-top: 12px;
 }
-.card-title {
-  font-size: 17px;
-  font-weight: 600;
-  margin-bottom: 6px;
-}
-.card-meta {
-  color: var(--text-dim);
-  font-size: 13px;
-  margin-bottom: 12px;
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  flex-wrap: wrap;
-}
-.blindspot {
-  background: rgba(224, 69, 58, 0.15);
-  color: #f0a9a3;
-  border: 1px solid rgba(224, 69, 58, 0.4);
-  border-radius: 6px;
-  padding: 2px 8px;
+.masthead-date {
   font-size: 12px;
+  letter-spacing: 0.08em;
+  color: var(--ink-mute);
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--rule);
+  display: inline-block;
+  min-width: 60%;
 }
 
-/* --- bias bar --- */
+/* ===== ניווט נושאים ===== */
+.topic-nav {
+  display: flex;
+  gap: 2px;
+  overflow-x: auto;
+  flex-wrap: nowrap;            /* שורה אחת שנגללת — בלי wrap שקופץ */
+  justify-content: center;
+  padding: 14px 0;
+  margin-bottom: 8px;
+  border-bottom: 1px solid var(--rule);
+  scrollbar-width: none;
+}
+.topic-nav::-webkit-scrollbar { display: none; }
+@media (max-width: 680px) {
+  .topic-nav { justify-content: flex-start; } /* במובייל נגלל מההתחלה, בלי מירכוז שקופץ */
+}
+.topic-tab {
+  flex-shrink: 0;
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent; /* שומר מקום לקו — בלי קפיצת גובה */
+  padding: 5px 12px;
+  font-size: 14px;
+  font-weight: 600;            /* משקל קבוע — הפעיל לא מרחיב, בלי reflow */
+  color: var(--ink-mute);
+  cursor: pointer;
+  font-family: var(--font-sans);
+  white-space: nowrap;
+  transition: color 0.12s ease;
+}
+.topic-tab:hover { color: var(--ink); }
+.topic-tab.active {
+  color: var(--ink);
+  border-bottom-color: var(--ink);
+}
+
+/* ===== פריט סיפור (סגנון עיתון — קו מפריד, לא כרטיס) ===== */
+.story {
+  padding: 22px 0;
+  border-bottom: 1px solid var(--rule);
+}
+.story:last-child { border-bottom: none; }
+
+.kicker {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 7px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.kicker .blindspot {
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--right);
+}
+
+.story-title {
+  font-family: var(--font-serif);
+  font-weight: 700;
+  font-size: 21px;
+  line-height: 1.28;
+  color: var(--ink);
+  letter-spacing: -0.01em;
+}
+.story-meta {
+  font-size: 13px;
+  color: var(--ink-mute);
+  margin: 7px 0 13px;
+}
+
+/* סיפור מוביל — גדול יותר */
+.story.lead { padding-top: 26px; }
+.story.lead .story-title { font-size: 33px; line-height: 1.15; font-weight: 900; }
+.story.lead .kicker { font-size: 12px; }
+
+/* ===== bias bar + legend ===== */
 .bias-bar {
   display: flex;
-  height: 22px;
-  border-radius: 6px;
+  height: 8px;
+  border-radius: 2px;
   overflow: hidden;
-  font-size: 11px;
-  font-weight: 600;
+  gap: 1px;
+  direction: ltr; /* שמאל(כחול) משמאל, ימין(אדום) מימין — קונבנציה, גם באתר RTL */
 }
-.bias-seg {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #fff;
-  white-space: nowrap;
-  min-width: 0;
-}
+.story.lead .bias-bar { height: 11px; }
+.bias-seg { min-width: 0; transition: width 0.3s ease; }
 .bias-seg.left { background: var(--left); }
 .bias-seg.center { background: var(--center); }
 .bias-seg.right { background: var(--right); }
 
-/* --- כפתור הרחבה --- */
+.bias-legend {
+  display: flex;
+  gap: 18px;
+  margin-top: 9px;
+  font-size: 12.5px;
+  color: var(--ink-soft);
+  flex-wrap: wrap;
+  direction: ltr; /* שמאל→מרכז→ימין תואם לבר */
+  justify-content: flex-start;
+}
+.bias-legend .leg { display: inline-flex; align-items: center; gap: 6px; }
+.bias-legend .dot { width: 8px; height: 8px; border-radius: 50%; }
+.leg-left .dot { background: var(--left); }
+.leg-center .dot { background: var(--center); }
+.leg-right .dot { background: var(--right); }
+
+/* ===== כפתור הרחבה ===== */
 .expand-btn {
+  margin-top: 14px;
   background: none;
   border: none;
-  color: var(--text-dim);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
   cursor: pointer;
-  font-size: 13px;
-  margin-top: 12px;
+  font-family: var(--font-sans);
   padding: 0;
+  border-bottom: 1px solid var(--ink);
+  padding-bottom: 1px;
 }
-.expand-btn:hover { color: var(--text); }
+.expand-btn:hover { color: var(--left); border-color: var(--left); }
 
-/* --- תצוגת סיפור מורחבת --- */
-.group { margin-top: 16px; }
-.group-header {
-  font-size: 13px;
-  font-weight: 700;
-  padding-bottom: 4px;
-  margin-bottom: 8px;
-  border-bottom: 2px solid;
+/* ===== תצוגה מורחבת ===== */
+.groups {
+  margin-top: 18px;
+  padding: 16px 16px 6px;
+  background: #fff;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
 }
-.group-header.left { color: var(--left); border-color: var(--left); }
-.group-header.center { color: var(--center); border-color: var(--center); }
-.group-header.right { color: var(--right); border-color: var(--right); }
+.group { margin-bottom: 14px; }
+.group:last-child { margin-bottom: 4px; }
+.group-header {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 7px;
+  padding-bottom: 5px;
+  border-bottom: 1px solid var(--rule);
+}
+.group-header .dot { width: 8px; height: 8px; border-radius: 50%; }
+.group-header.left { color: var(--left); }
+.group-header.left .dot { background: var(--left); }
+.group-header.center { color: #6b6b64; }
+.group-header.center .dot { background: var(--center); }
+.group-header.right { color: var(--right); }
+.group-header.right .dot { background: var(--right); }
 
 .source-row {
   display: flex;
-  gap: 10px;
+  gap: 12px;
   padding: 6px 0;
-  font-size: 14px;
+  font-size: 14.5px;
+  line-height: 1.4;
 }
 .source-name {
-  color: var(--text-dim);
-  min-width: 90px;
+  color: var(--ink-mute);
+  min-width: 96px;
   flex-shrink: 0;
+  font-size: 13px;
+  font-weight: 500;
 }
-.source-headline:hover { text-decoration: underline; }
+.source-headline { flex: 1; color: var(--ink); }
+.source-headline:hover { color: var(--left); text-decoration: underline; }
+.source-headline .ext { color: var(--ink-mute); font-size: 11px; margin-inline-start: 4px; }
+
+.empty { color: var(--ink-mute); padding: 40px 0; text-align: center; font-style: italic; }
+
+/* הודעת תקלה — נבדלת ויזואלית מפיד ריק, כדי שכשל DB לא ייראה כמו "אין חדשות" */
+.notice {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 40px 0;
+  padding: 20px 22px;
+  border: 1px solid var(--rule);
+  border-inline-start: 4px solid var(--right);
+  background: #fff;
+  color: var(--ink-soft);
+  font-size: 15px;
+  line-height: 1.6;
+}
+.notice strong { color: var(--ink); font-size: 16px; }

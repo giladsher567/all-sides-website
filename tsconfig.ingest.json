@@ -1,0 +1,25 @@
+{
+  // קימפול ה-ingestion לריצה כ-Node רגיל (GitHub Actions), בלי Next.js.
+  // פלט CommonJS בכוונה: הוא פותר יבוא בלי סיומת (`./rss`) בדיוק כמו שהמקור כתוב,
+  // כך שאין צורך לגעת בקבצי lib/ שמשרתים גם את האתר.
+  "compilerOptions": {
+    "target": "ES2022",
+    // DOM נכלל כדי לשקף את tsconfig.json הראשי — קבצי lib/ נכתבו מולו
+    // (בלעדיו res.json() מקבל טיפוס unknown ונופל). ה-fetch עצמו גלובלי ב-Node 18+.
+    "lib": ["ES2022", "DOM"],
+    "module": "commonjs",
+    "moduleResolution": "node",
+    "outDir": ".ingest-build",
+    "rootDir": ".",
+    "strict": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "resolveJsonModule": true,
+    "types": ["node"],
+    "noEmit": false,
+    "incremental": false,
+    "sourceMap": true
+  },
+  "include": ["scripts/run-ingest.ts", "lib/**/*.ts"],
+  "exclude": ["node_modules", ".next"]
+}

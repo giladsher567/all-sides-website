@@ -1,8 +1,12 @@
 // לוגיקת ה-online clustering. ראה docs/01 + docs/02.
 // זהו שלד — הפונקציות המסומנות TODO ייושמו בשלב ה-ingestion.
 
-export const SIM_MERGE = 0.85; // מעל → מיזוג אוטומטי
-export const SIM_NEW = 0.5; // מתחת → אשכול חדש
+// ספים שאומתו על נתונים אמיתיים (scripts/test-clustering.mjs, יולי 2026).
+// embeddings של עברית נוטים ל"רצפת דמיון" גבוהה, לכן הבנד גבוה יחסית.
+// NEW הורד מ-0.83 ל-0.78: הקטין פיצול (יותר סיפורים עם 6+ מקורות) בלי לפגוע בדיוק,
+// כי ה-LLM משמש שער על כל אזור אפור. מסגור-הפוך קיצוני (~0.74) עדיין דורש עבודה עתידית.
+export const SIM_MERGE = 0.9; // מעל → מיזוג אוטומטי
+export const SIM_NEW = 0.78; // מתחת → אשכול חדש
 // בין השניים (אזור אפור) → LLM מכריע (gemini.sameEvent)
 
 export const TIME_WINDOW_HOURS = 48;

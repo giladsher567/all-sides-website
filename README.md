@@ -13,7 +13,8 @@
 - **Next.js + TypeScript** — אתר full-stack
 - **Supabase** (Postgres + pgvector) — DB + חיפוש וקטורי
 - **Google Gemini** — embeddings + הכרעת clustering
-- **Vercel** — אירוח · **cron** חיצוני מפעיל את `POST /api/ingest`
+- **Vercel** — אירוח האתר (הדף הראשי הוא ISR, מתרענן כל 2 דק')
+- **GitHub Actions** — מריץ את השאיבה כל 30 דק' ישירות מול Supabase
 
 ## הרצה מקומית
 
@@ -23,22 +24,46 @@ cp .env.example .env.local   # ומלא ערכים (Windows: copy)
 npm run dev                  # http://localhost:3000
 ```
 
-כרגע המסך הראשי מציג **נתוני דמה** (`lib/mockData.ts`) כדי לראות את ה-UI. חיבור
-ה-DB וה-ingestion האמיתי הם השלב הבא.
+המסך הראשי קורא **חי מ-Supabase**. אם ה-DB ריק — הפיד יהיה ריק עד השאיבה הראשונה.
+
+## שאיבת חדשות
+
+```bash
+npm run ingest    # מקמפל את lib/ ל-Node ומריץ שאיבה מלאה מול Supabase
+```
+
+בפרודקשן זה רץ אוטומטית ב-GitHub Actions (`.github/workflows/ingest.yml`) כל 30 דקות.
+השאיבה **לא** עוברת דרך האתר: קריאת HTTP הייתה נחתכת בתקרת הזמן של Vercel (60ש')
+ומעירה את השרת לחינם. ב-Actions אין תקרה כזו.
+
+`POST /api/ingest` נשאר קיים להפעלה ידנית בלבד, מוגן ב-`CRON_SECRET`.
+
+**להקמה:** ב-repo → Settings → Secrets and variables → Actions, הוסף את
+`NEXT_PUBLIC_SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `GEMINI_API_KEY`.
+
+⚠️ GitHub משבית workflows מתוזמנים אחרי **60 יום ללא פעילות ב-repo**. אם השאיבה
+נעצרת פתאום — זו כנראה הסיבה; יש להפעיל מחדש מטאב Actions.
 
 ## אבטחה (repo פומבי!)
 
 - מפתחות API **רק** ב-env vars — לעולם לא בקוד ולא ב-git.
 - `POST /api/ingest` מוגן בטוקן סודי (`CRON_SECRET`).
+- **הפרדת מפתחות:** האתר קורא עם מפתח `anon` שכפוף ל-RLS (SELECT בלבד).
+  `SUPABASE_SERVICE_ROLE_KEY`, שעוקף RLS ויכול למחוק הכל, קיים **רק ב-GitHub
+  Actions** ואין להגדיר אותו באירוח האתר. דליפה מצד האירוח לא מאפשרת כתיבה.
+- סודות ה-Actions מוצפנים אצל GitHub, אינם חלק ב-repo, ומוסתרים בלוגים.
+  ה-workflow מופעל רק ב-`schedule`/`workflow_dispatch` — לא ניתן להפעלה מבחוץ.
 
 ## מבנה
 
 ```
 app/            — עמודים ו-API routes (Next.js App Router)
-  page.tsx        המסך הראשי (פיד)
-  api/ingest/     endpoint ה-crawler התקופתי
-components/      — BiasBar, StoryCard
-lib/            — types, bias, clustering, supabase, gemini
+  page.tsx        המסך הראשי (פיד, ISR)
+  api/ingest/     endpoint להפעלה ידנית של ה-crawler
+components/      — Feed, BiasBar, StoryCard
+lib/            — types, bias, clustering, rss, telegram, supabase, gemini, ingest
+scripts/        — run-ingest (השאיבה), seed-sources, audit-sources, test-clustering
+.github/        — workflow השאיבה התקופתית
 supabase/       — schema.sql
 docs/           — מסמכי תכנון (מתודולוגיה, מודל נתונים, מסכים)
 ```

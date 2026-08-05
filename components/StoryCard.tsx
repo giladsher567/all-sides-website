@@ -15,33 +15,39 @@ function timeAgo(iso: string): string {
   return `לפני ${Math.floor(hours / 24)} ימים`;
 }
 
-export default function StoryCard({ cluster }: { cluster: Cluster }) {
+export default function StoryCard({
+  cluster,
+  lead = false,
+}: {
+  cluster: Cluster;
+  lead?: boolean;
+}) {
   const [expanded, setExpanded] = useState(false);
   const dist = computeDistribution(cluster);
 
   return (
-    <article className="card">
-      <h2 className="card-title">{cluster.representativeTitle}</h2>
-
-      <div className="card-meta">
-        <span>{cluster.sourceCount} מקורות</span>
-        <span>·</span>
-        <span>{timeAgo(cluster.lastUpdatedAt)}</span>
+    <article className={`story${lead ? " lead" : ""}`}>
+      <div className="kicker">
+        {cluster.topic && <span>{cluster.topic}</span>}
         {dist.blindspot && (
-          <span className="blindspot">
-            כמעט לא סוקר ב{bucketLabel[dist.blindspot]}
-          </span>
+          <span className="blindspot">· כמעט לא סוקר ב{bucketLabel[dist.blindspot]}</span>
         )}
+      </div>
+
+      <h2 className="story-title">{cluster.representativeTitle}</h2>
+
+      <div className="story-meta">
+        {cluster.sourceCount} מקורות · {timeAgo(cluster.lastUpdatedAt)}
       </div>
 
       <BiasBar dist={dist} />
 
       <button className="expand-btn" onClick={() => setExpanded((v) => !v)}>
-        {expanded ? "▲ סגור" : "▼ הראה מה כל צד מספר"}
+        {expanded ? "▲ סגור" : "▾ מה כל צד מספר"}
       </button>
 
       {expanded && (
-        <div>
+        <div className="groups">
           {groupOrder.map((bucket) => {
             const rows = cluster.articles.filter(
               (a) => biasBucket(a.source.biasSecurity) === bucket
@@ -49,7 +55,10 @@ export default function StoryCard({ cluster }: { cluster: Cluster }) {
             if (rows.length === 0) return null;
             return (
               <div className="group" key={bucket}>
-                <div className={`group-header ${bucket}`}>{bucketLabel[bucket]}</div>
+                <div className={`group-header ${bucket}`}>
+                  <span className="dot" />
+                  {bucketLabel[bucket]}
+                </div>
                 {rows.map((a) => (
                   <div className="source-row" key={a.id}>
                     <span className="source-name">{a.source.name}</span>
@@ -60,6 +69,7 @@ export default function StoryCard({ cluster }: { cluster: Cluster }) {
                       rel="noopener noreferrer"
                     >
                       {a.title}
+                      <span className="ext">↗</span>
                     </a>
                   </div>
                 ))}

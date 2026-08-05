@@ -31,6 +31,7 @@ export interface Cluster {
   representativeTitle: string;
   sourceCount: number;
   lastUpdatedAt: string; // ISO
+  topic?: string; // נושא לניווט (מסווג ע"י LLM); ראה TOPICS ב-gemini.ts
   articles: Article[];
 }
 

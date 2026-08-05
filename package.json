@@ -7,7 +7,10 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "test:cluster": "node scripts/test-clustering.mjs"
+    "ingest": "tsc -p tsconfig.ingest.json && node .ingest-build/scripts/run-ingest.js",
+    "test:cluster": "node scripts/test-clustering.mjs",
+    "seed": "node scripts/seed-sources.mjs",
+    "audit": "node scripts/audit-sources.mjs"
   },
   "dependencies": {
     "@google/generative-ai": "0.21.0",

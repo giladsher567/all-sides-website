@@ -1,5 +1,17 @@
 [
   {
+    "name": "הארץ",
+    "url": "https://www.haaretz.co.il",
+    "rss_url": "https://www.haaretz.co.il/cmlink/1.1470869",
+    "bias_security": -2,
+    "sector": "secular",
+    "ownership": "משפחת שוקן",
+    "confidence": "high",
+    "access": "rss",
+    "active": true,
+    "note": "פיד נותן כותרות; הכתבות חסומות למנויים (paywall) — לא רלוונטי ל-v1 (כותרות בלבד)."
+  },
+  {
     "name": "שיחה מקומית",
     "url": "https://www.mekomit.co.il",
     "rss_url": "https://www.mekomit.co.il/feed/",
@@ -22,6 +34,18 @@
     "active": true
   },
   {
+    "name": "דבר",
+    "url": "https://www.davar1.co.il",
+    "rss_url": "https://www.davar1.co.il/feed/",
+    "bias_security": -1,
+    "sector": "secular",
+    "ownership": "ההסתדרות",
+    "confidence": "med",
+    "access": "rss",
+    "active": true,
+    "note": "עיתון שמאל/עבודה. פיד ישיר, נפח נמוך אך מסקר מבזקים (בניגוד לשיחה מקומית/זמן ישראל)."
+  },
+  {
     "name": "ynet",
     "url": "https://www.ynet.co.il",
     "rss_url": "https://www.ynet.co.il/Integration/StoryRss2.xml",
@@ -31,6 +55,36 @@
     "confidence": "med",
     "access": "rss",
     "active": true
+  },
+  {
+    "name": "N12",
+    "url": "https://www.mako.co.il",
+    "rss_url": [
+      "https://rcs.mako.co.il/rss/news-israel.xml",
+      "https://rcs.mako.co.il/rss/news-military.xml",
+      "https://rcs.mako.co.il/rss/news-law.xml",
+      "https://news.google.com/rss/search?q=site:mako.co.il+חדשות+when:2d&hl=he&gl=IL&ceid=IL:he"
+    ],
+    "bias_security": 0,
+    "sector": "secular",
+    "ownership": "קשת (Keshet)",
+    "confidence": "med",
+    "access": "rss",
+    "active": true,
+    "note": "היברידי: פידי mako ישירים (נקי, אך לעתים תקוע ב-CDN cache) + Google News עם 'חדשות' כגיבוי טרי. dedup לפי url."
+  },
+  {
+    "name": "N13",
+    "url": "https://13tv.co.il",
+    "rss_url": "https://news.google.com/rss/search?q=site:13tv.co.il+חדשות+when:2d&hl=he&gl=IL&ceid=IL:he",
+    "bias_security": 0,
+    "sector": "secular",
+    "ownership": "רשת (Reshet)",
+    "confidence": "med",
+    "access": "gnews",
+    "gnews": true,
+    "active": true,
+    "note": "אין פיד ישיר עובד — Google News עם 'חדשות' בשאילתה (מסנן בידור, מעלה אחוז חדשות קשות). קישורים redirect."
   },
   {
     "name": "וואלה",
@@ -44,6 +98,19 @@
     "active": true
   },
   {
+    "name": "מעריב",
+    "url": "https://www.maariv.co.il",
+    "rss_url": "https://news.google.com/rss/search?q=site:maariv.co.il+when:2d&hl=he&gl=IL&ceid=IL:he",
+    "bias_security": 0,
+    "sector": "secular",
+    "ownership": "IDB / עובדיה",
+    "confidence": "low",
+    "access": "gnews",
+    "gnews": true,
+    "active": true,
+    "note": "פיד ישיר עשה 308 redirect — דרך Google News."
+  },
+  {
     "name": "גלובס",
     "url": "https://www.globes.co.il",
     "rss_url": "https://www.globes.co.il/webservice/rss/rssfeeder.asmx/FeederNode?iID=2",
@@ -53,6 +120,19 @@
     "confidence": "med",
     "access": "rss",
     "active": true
+  },
+  {
+    "name": "כלכליסט",
+    "url": "https://www.calcalist.co.il",
+    "rss_url": "https://news.google.com/rss/search?q=site:calcalist.co.il+when:2d&hl=he&gl=IL&ceid=IL:he",
+    "bias_security": 0,
+    "sector": "secular",
+    "ownership": "קבוצת ידיעות",
+    "confidence": "med",
+    "access": "gnews",
+    "gnews": true,
+    "active": true,
+    "note": "פיד ישיר החזיר 403 — דרך Google News."
   },
   {
     "name": "ישראל היום",
@@ -77,6 +157,19 @@
     "active": true
   },
   {
+    "name": "כיכר השבת",
+    "url": "https://www.kikar.co.il",
+    "rss_url": "https://news.google.com/rss/search?q=site:kikar.co.il+when:2d&hl=he&gl=IL&ceid=IL:he",
+    "bias_security": 1,
+    "sector": "haredi",
+    "ownership": "פרטי",
+    "confidence": "med",
+    "access": "gnews",
+    "gnews": true,
+    "active": true,
+    "note": "פיד ישיר 404 — דרך Google News."
+  },
+  {
     "name": "ערוץ 7",
     "url": "https://www.inn.co.il",
     "rss_url": "https://www.inn.co.il/Rss.aspx",
@@ -98,53 +191,117 @@
     "access": "rss",
     "active": true
   },
-
   {
-    "name": "הארץ",
-    "url": "https://www.haaretz.co.il",
-    "rss_url": "",
-    "bias_security": -2,
-    "sector": "secular",
-    "ownership": "משפחת שוקן",
-    "confidence": "high",
-    "access": "none",
-    "active": false,
-    "note": "TODO: הפידים שנוסו החזירו 0 items / 404. הארץ מגביל RSS (paywall). למצוא URL תקין או scraping."
-  },
-  {
-    "name": "מעריב",
-    "url": "https://www.maariv.co.il",
-    "rss_url": "https://www.maariv.co.il/Rss/RssFeedsMivzakiChadashot",
+    "name": "i24NEWS",
+    "url": "https://www.i24news.tv/he",
+    "rss_url": "https://news.google.com/rss/search?q=site:i24news.tv+חדשות+when:2d&hl=he&gl=IL&ceid=IL:he",
     "bias_security": 0,
     "sector": "secular",
-    "ownership": "IDB / עובדיה",
-    "confidence": "low",
-    "access": "rss",
-    "active": false,
-    "note": "TODO: 308 redirect — למצוא את ה-URL הסופי אחרי ההפניה."
-  },
-  {
-    "name": "כלכליסט",
-    "url": "https://www.calcalist.co.il",
-    "rss_url": "https://www.calcalist.co.il/GeneralRSS/0,16335,L-3674,00.xml",
-    "bias_security": 0,
-    "sector": "secular",
-    "ownership": "קבוצת ידיעות",
+    "ownership": "פטריק דרהי",
     "confidence": "med",
-    "access": "scrape",
-    "active": false,
-    "note": "TODO: 403 — חוסם User-Agent. אולי headers אחרים או scraping."
+    "access": "gnews",
+    "gnews": true,
+    "active": true,
+    "note": "ערוץ טלוויזיה רשמי. דרך Google News (אין פיד ישיר)."
   },
   {
-    "name": "כיכר השבת",
-    "url": "https://www.kikar.co.il",
-    "rss_url": "",
+    "name": "כאן 11",
+    "url": "https://www.kan.org.il",
+    "rss_url": "https://news.google.com/rss/search?q=site:kan.org.il+חדשות+when:2d&hl=he&gl=IL&ceid=IL:he",
+    "bias_security": 0,
+    "sector": "secular",
+    "ownership": "תאגיד השידור הציבורי",
+    "confidence": "med",
+    "access": "gnews",
+    "gnews": true,
+    "active": true,
+    "note": "שידור ציבורי, מרכז. פיד ישיר החזיר 403 — דרך Google News."
+  },
+  {
+    "name": "חמל",
+    "url": "https://hamal.co.il",
+    "rss_url": "https://news.google.com/rss/search?q=site:hamal.co.il+when:2d&hl=he&gl=IL&ceid=IL:he",
+    "bias_security": 0,
+    "sector": "secular",
+    "ownership": "פרטי",
+    "confidence": "low",
+    "access": "gnews",
+    "gnews": true,
+    "active": true,
+    "note": "מבזקים ביטחוניים מהירים. הטיה לא ברורה (confidence נמוך)."
+  },
+  {
+    "name": "0404",
+    "url": "https://0404.co.il",
+    "rss_url": "https://news.google.com/rss/search?q=site:0404.co.il+when:2d&hl=he&gl=IL&ceid=IL:he",
     "bias_security": 1,
-    "sector": "haredi",
+    "sector": "secular",
     "ownership": "פרטי",
     "confidence": "med",
-    "access": "none",
-    "active": false,
-    "note": "TODO: 404 על /rss — למצוא את כתובת הפיד הנכונה."
+    "access": "gnews",
+    "gnews": true,
+    "active": true,
+    "note": "מבזקים מהירים לא-רשמיים, נוטה ימינה. דרך Google News."
+  },
+  {
+    "name": "רוטר",
+    "url": "https://rotter.net",
+    "rss_url": "https://news.google.com/rss/search?q=site:rotter.net+when:2d&hl=he&gl=IL&ceid=IL:he",
+    "bias_security": 1,
+    "sector": "secular",
+    "ownership": "פרטי",
+    "confidence": "low",
+    "access": "gnews",
+    "gnews": true,
+    "active": true,
+    "note": "פורום סקופים לא-רשמי, נוטה ימינה (confidence נמוך). דרך Google News."
+  },
+  {
+    "name": "אבו עלי אקספרס",
+    "url": "https://t.me/abualiexpress",
+    "rss_url": "tg:abualiexpress",
+    "bias_security": 1,
+    "sector": "secular",
+    "ownership": "אנונימי",
+    "confidence": "low",
+    "access": "scrape",
+    "active": true,
+    "note": "ערוץ טלגרם (גירוד t.me/s). מיקוד ביטחוני/לאומני, נוטה ימינה. confidence נמוך."
+  },
+  {
+    "name": "דניאל עמרם",
+    "url": "https://t.me/danielamram3",
+    "rss_url": "tg:danielamram3",
+    "bias_security": 1,
+    "sector": "secular",
+    "ownership": "דניאל עמרם",
+    "confidence": "low",
+    "access": "scrape",
+    "active": true,
+    "note": "ערוץ טלגרם. תוכן מעורב/פופוליסטי, נוטה ימינה. confidence נמוך."
+  },
+  {
+    "name": "מבזקי רעם",
+    "url": "https://t.me/ramreports",
+    "rss_url": "tg:ramreports",
+    "bias_security": 0,
+    "sector": "secular",
+    "ownership": "אנונימי",
+    "confidence": "low",
+    "access": "scrape",
+    "active": true,
+    "note": "ערוץ טלגרם. מבזקים ביטחוניים מהירים. הטיה לא ברורה."
+  },
+  {
+    "name": "המוקד",
+    "url": "https://t.me/hamoked_il",
+    "rss_url": "tg:hamoked_il",
+    "bias_security": 0,
+    "sector": "secular",
+    "ownership": "אנונימי",
+    "confidence": "low",
+    "access": "scrape",
+    "active": true,
+    "note": "ערוץ טלגרם. מבזקי חדשות מהירים. הטיה לא ברורה."
   }
 ]

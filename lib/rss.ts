@@ -17,13 +17,22 @@ const parser = new XMLParser({
   attributeNamePrefix: "@_",
 });
 
+function decodeEntities(s: string): string {
+  return s
+    .replace(/&#(\d+);/g, (_, n) => String.fromCharCode(+n))
+    .replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&nbsp;/g, " ")
+    .replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
+}
+
 function clean(s: unknown): string {
   if (typeof s !== "string") return "";
-  // הסרת תגי HTML מתקצירים + כיווץ רווחים
-  return s
-    .replace(/<[^>]*>/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
+  // הסרת תגי HTML + פענוח ישויות + כיווץ רווחים
+  return decodeEntities(s.replace(/<[^>]*>/g, " ")).replace(/\s+/g, " ").trim();
+}
+
+// Google News מוסיף " - שם העיתון" בסוף כל כותרת — מנקים.
+function stripGnews(t: string): string {
+  return t.replace(/\s+[-–—]\s+[^-–—]+$/u, "").trim();
 }
 
 function toIso(pubDate: unknown): string | undefined {
@@ -32,15 +41,32 @@ function toIso(pubDate: unknown): string | undefined {
   return isNaN(d.getTime()) ? undefined : d.toISOString();
 }
 
-// מושך ומפרסר פיד RSS יחיד. מחזיר מערך כתבות (או ריק בכישלון).
-export async function fetchFeed(rssUrl: string): Promise<RawArticle[]> {
-  const res = await fetch(rssUrl, {
-    headers: { "User-Agent": UA },
-    signal: AbortSignal.timeout(20_000),
-  });
-  if (!res.ok) throw new Error(`HTTP ${res.status} for ${rssUrl}`);
+// מושך פיד עם עד 3 ניסיונות — שאיבות בודדות נכשלות רגעית (CDN/רשת), ו-retry
+// מונע ממקור שלם ליפול מסבב בגלל כשל חולף.
+async function fetchWithRetry(rssUrl: string): Promise<string> {
+  let lastErr: unknown;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      const res = await fetch(rssUrl, {
+        headers: { "User-Agent": UA },
+        signal: AbortSignal.timeout(20_000),
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return await res.text(); // fetch מפענח UTF-8 כברירת מחדל
+    } catch (e) {
+      lastErr = e;
+      if (attempt < 2) await new Promise((r) => setTimeout(r, 1000 * (attempt + 1)));
+    }
+  }
+  throw new Error(`fetch failed for ${rssUrl}: ${lastErr}`);
+}
 
-  const xml = await res.text(); // fetch מפענח UTF-8 כברירת מחדל
+// מושך ומפרסר פיד RSS יחיד. gnews=true מנקה את סיומת שם העיתון מהכותרת.
+export async function fetchFeed(
+  rssUrl: string,
+  opts: { gnews?: boolean } = {}
+): Promise<RawArticle[]> {
+  const xml = await fetchWithRetry(rssUrl);
   const doc = parser.parse(xml);
 
   // RSS 2.0: rss.channel.item  (item יכול להיות אובייקט יחיד או מערך)
@@ -50,7 +76,8 @@ export async function fetchFeed(rssUrl: string): Promise<RawArticle[]> {
 
   const out: RawArticle[] = [];
   for (const it of items) {
-    const title = clean(it?.title);
+    let title = clean(it?.title);
+    if (opts.gnews) title = stripGnews(title);
     const url = typeof it?.link === "string" ? it.link.trim() : "";
     if (!title || !url) continue;
     out.push({

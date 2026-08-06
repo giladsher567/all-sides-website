@@ -45,6 +45,23 @@ async function main(): Promise<void> {
     // לא כישלון — פיד יחיד שקט לא אמור להפיל את הריצה, אבל כדאי לשים לב
     console.warn(`\n⚠  פידים ללא תוכן טרי (${r.staleFeeds.length}): ${r.staleFeeds.join(", ")}`);
   }
+
+  // ניקוי נתונים ישנים. רץ אחרי השאיבה ולא לפניה, כדי שכשל בניקוי
+  // לא ימנע את הכנסת החדשות — הוא מדווח ולא מפיל את הריצה.
+  const { supabaseAdmin } = await import("../lib/supabase");
+  const { data: pruned, error } = await supabaseAdmin().rpc("prune_old_data", {
+    centroid_days: 3,
+    delete_days: 7,
+  });
+  if (error) {
+    console.warn(`\n⚠  ניקוי נכשל (השאיבה עצמה הצליחה): ${error.message}`);
+  } else {
+    const p = pruned as { clearedCentroids: number; deletedArticles: number; deletedClusters: number };
+    console.log(`\n--- ניקוי ---`);
+    console.log(`centroids שאופסו: ${p.clearedCentroids}`);
+    console.log(`כתבות שנמחקו:     ${p.deletedArticles}`);
+    console.log(`אשכולות שנמחקו:   ${p.deletedClusters}`);
+  }
 }
 
 main().catch((e) => {

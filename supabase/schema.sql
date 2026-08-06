@@ -75,3 +75,56 @@ create policy "public read articles" on articles for select to anon, authenticat
 
 -- שים לב: לא הוגדרו policies ל-insert/update/delete בכוונה.
 -- בלי policy, RLS חוסם את הפעולה — ולכן anon לא יכול לשנות כלום.
+
+
+-- === מדיניות שמירה ===
+-- בלי זה ה-DB גדל ב-~17MB ליום ומגיע לתקרת 500MB תוך כחודש.
+-- נקראת בסוף כל ריצת ingestion (scripts/run-ingest.ts).
+create or replace function prune_old_data(
+  centroid_days int default 3,
+  delete_days   int default 7
+)
+returns json
+language plpgsql
+as $$
+declare
+  cen_cut timestamptz := now() - make_interval(days => centroid_days);
+  del_cut timestamptz := now() - make_interval(days => delete_days);
+  cleared_centroids int;
+  deleted_articles  int;
+  deleted_clusters  int;
+begin
+  -- 1. centroid נקרא רק בחלון ה-clustering (TIME_WINDOW_HOURS=48).
+  --    מעבר לזה הוא נטל מת — 3 ימים הם מרווח ביטחון על ה-48 שעות.
+  update clusters set centroid = null
+   where centroid is not null and last_updated_at < cen_cut;
+  get diagnostics cleared_centroids = row_count;
+
+  -- 2. כתבות ישנות. חייב לרוץ *לפני* מחיקת האשכולות:
+  --    articles.cluster_id הוא FK בלי on delete cascade.
+  delete from articles where fetched_at < del_cut;
+  get diagnostics deleted_articles = row_count;
+
+  -- 3. אשכולות ישנים שכבר לא נותרו להם כתבות
+  delete from clusters c
+   where c.last_updated_at < del_cut
+     and not exists (select 1 from articles a where a.cluster_id = c.id);
+  get diagnostics deleted_clusters = row_count;
+
+  return json_build_object(
+    'clearedCentroids', cleared_centroids,
+    'deletedArticles',  deleted_articles,
+    'deletedClusters',  deleted_clusters
+  );
+end $$;
+
+-- קריטי: הפונקציה מוחקת נתונים. ברירת המחדל של Postgres היא EXECUTE ל-PUBLIC,
+-- כלומר בלי ה-revoke הזה מפתח anon הפומבי היה יכול למחוק את כל ה-DB —
+-- ולעקוף את כל הגנת ה-RLS שלמעלה.
+revoke execute on function prune_old_data(int, int) from public, anon, authenticated;
+grant  execute on function prune_old_data(int, int) to service_role;
+
+-- ניקוי חד-פעמי של embeddings שכבר נשמרו (הקוד הפסיק לכתוב אותם).
+-- משחרר ~13MB. Postgres לא מחזיר את המקום למערכת ההפעלה מיד — autovacuum
+-- ממחזר אותו לשימוש חוזר, כך שהטבלה מפסיקה לגדול. זה מספיק למטרה שלנו.
+update articles set embedding = null where embedding is not null;

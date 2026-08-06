@@ -264,7 +264,10 @@ export async function runIngestion(): Promise<IngestResult> {
         url: art.url,
         summary: art.summary ?? null,
         published_at: art.publishedAt ?? null,
-        embedding: vecToStr(art.embedding),
+        // ה-embedding *לא* נשמר בכוונה. הוא נחוץ רק לחישוב שיוך האשכול,
+        // שקורה כאן בזיכרון (שלב 6) — ואף שאילתה לא קוראת אותו בחזרה.
+        // הזיכרון הסמנטי שנשמר בין ריצות הוא clusters.centroid.
+        // שמירתו עלתה ~8.5MB ליום, 49% מגידול ה-DB.
       });
     }
   }

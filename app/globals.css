@@ -30,7 +30,16 @@ a { color: inherit; text-decoration: none; }
 .container {
   max-width: 720px;
   margin: 0 auto;
-  padding: 0 20px 80px;
+  padding: 0 20px;
+}
+/* ריווח תחתון רק לגוף הדף — לא לסרגל הדביק, שהוא container בעצמו */
+.content { padding-bottom: 80px; }
+
+/* מצב פוקוס אחיד למקלדת. :focus-visible ולא :focus — לא מציק בלחיצת עכבר. */
+:focus-visible {
+  outline: 2px solid var(--left);
+  outline-offset: 3px;
+  border-radius: 2px;
 }
 
 /* ===== Masthead ===== */
@@ -72,16 +81,60 @@ a { color: inherit; text-decoration: none; }
   min-width: 60%;
 }
 
-/* ===== ניווט נושאים ===== */
+/* ===== סרגל נושאים דביק ===== */
+/* ה-sentinel יושב בזרימה הרגילה ממש לפני הסרגל. כשהוא יוצא מהמסך —
+   הסרגל נצמד לראש, ו-JS מוסיף .stuck. אין דרך לזהות את זה ב-CSS בלבד. */
+.nav-sentinel { height: 1px; }
+
+.topic-bar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: var(--paper);
+  border-bottom: 1px solid var(--rule);
+  /* אין padding אופקי כאן — .container הפנימי מטפל בו, כך שהרקע
+     נמתח לקצוות המסך גם כשהתוכן מוגבל ל-720px */
+  transition: box-shadow 0.2s ease, border-color 0.2s ease;
+}
+.topic-bar.stuck {
+  border-bottom-color: var(--rule-strong);
+  box-shadow: 0 2px 12px rgba(26, 24, 21, 0.07);
+}
+
+.topic-bar-inner {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 50px;
+}
+
+/* שם האתר מופיע רק כשהסרגל נצמד — אז ה-masthead כבר גלל מהמסך.
+   מונפש דרך max-width ולא display, כדי שתהיה תנועה ולא קפיצה. */
+.topic-bar-brand {
+  font-family: var(--font-serif);
+  font-weight: 900;
+  font-size: 17px;
+  white-space: nowrap;
+  overflow: hidden;
+  max-width: 0;
+  opacity: 0;
+  transition: max-width 0.28s ease, opacity 0.2s ease;
+}
+.topic-bar.stuck .topic-bar-brand {
+  max-width: 130px;
+  opacity: 1;
+  padding-inline-end: 14px;
+  border-inline-end: 1px solid var(--rule);
+}
+
 .topic-nav {
   display: flex;
   gap: 2px;
   overflow-x: auto;
   flex-wrap: nowrap;            /* שורה אחת שנגללת — בלי wrap שקופץ */
+  flex: 1;
   justify-content: center;
-  padding: 14px 0;
-  margin-bottom: 8px;
-  border-bottom: 1px solid var(--rule);
+  padding: 10px 0;
   scrollbar-width: none;
 }
 .topic-nav::-webkit-scrollbar { display: none; }
@@ -109,11 +162,16 @@ a { color: inherit; text-decoration: none; }
 }
 
 /* ===== פריט סיפור (סגנון עיתון — קו מפריד, לא כרטיס) ===== */
+main { padding-top: 10px; }
+
 .story {
   padding: 22px 0;
   border-bottom: 1px solid var(--rule);
 }
 .story:last-child { border-bottom: none; }
+/* רמז ויזואלי עדין שהשורה חיה, בלי להפוך אותה לכרטיס */
+.story .story-title { transition: color 0.15s ease; }
+.story:hover .story-title { color: #000; }
 
 .kicker {
   font-size: 11px;
@@ -263,3 +321,25 @@ a { color: inherit; text-decoration: none; }
   line-height: 1.6;
 }
 .notice strong { color: var(--ink); font-size: 16px; }
+
+/* ===== מובייל ===== */
+/* הכותרת ב-52px גולשת ממסכי טלפון; הסיפור המוביל ב-33px דוחס מדי. */
+@media (max-width: 600px) {
+  .container { padding: 0 16px; }
+  .masthead { padding: 22px 0 14px; }
+  .masthead-title { font-size: 38px; }
+  .masthead-tagline { font-size: 15px; margin-top: 10px; }
+  .masthead-date { font-size: 11px; min-width: 80%; }
+
+  .story-title { font-size: 19px; }
+  .story.lead .story-title { font-size: 26px; }
+
+  /* שם המקור בשורה נפרדת — 96px קבועים חונקים את הכותרת במסך צר */
+  .source-row { flex-direction: column; gap: 2px; padding: 8px 0; }
+  .source-name { min-width: 0; }
+}
+
+/* מכבדים העדפת מערכת להפחתת תנועה */
+@media (prefers-reduced-motion: reduce) {
+  * { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}

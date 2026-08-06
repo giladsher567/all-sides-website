@@ -85,26 +85,32 @@ export default async function Home() {
   });
 
   return (
-    <div className="container">
-      <header className="masthead">
-        <div className="masthead-kicker">כל נקודות המבט · מקור אחד</div>
-        <h1 className="masthead-title">כל הצדדים</h1>
-        <p className="masthead-tagline">אותו אירוע, כפי שכל צד מספר אותו</p>
-        <div className="masthead-date">{dateStr}</div>
-      </header>
+    <>
+      {/* ה-masthead בתוך container; סרגל הנושאים של Feed הוא ברוחב מלא כדי
+          שהרקע שלו ייצמד לקצוות המסך כשהוא דביק. */}
+      <div className="container">
+        <header className="masthead">
+          <div className="masthead-kicker">כל נקודות המבט · מקור אחד</div>
+          <h1 className="masthead-title">כל הצדדים</h1>
+          <p className="masthead-tagline">אותו אירוע, כפי שכל צד מספר אותו</p>
+          <div className="masthead-date">{dateStr}</div>
+        </header>
+      </div>
 
       {error ? (
-        <div className="notice notice-error" role="alert">
-          <strong>הפיד לא זמין כרגע.</strong>
-          <span>
-            {error === "config"
-              ? "האתר לא מוגדר נכון — חסרים פרטי החיבור למסד הנתונים."
-              : "לא הצלחנו להתחבר למסד הנתונים. זו תקלה זמנית — נסו לרענן בעוד כמה דקות."}
-          </span>
+        <div className="container content">
+          <div className="notice notice-error" role="alert">
+            <strong>הפיד לא זמין כרגע.</strong>
+            <span>
+              {error === "config"
+                ? "האתר לא מוגדר נכון — חסרים פרטי החיבור למסד הנתונים."
+                : "לא הצלחנו להתחבר למסד הנתונים. זו תקלה זמנית — נסו לרענן בעוד כמה דקות."}
+            </span>
+          </div>
         </div>
       ) : (
         <Feed clusters={clusters} />
       )}
-    </div>
+    </>
   );
 }

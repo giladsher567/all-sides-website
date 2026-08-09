@@ -137,13 +137,33 @@ export async function runIngestion(): Promise<IngestResult> {
     embedding: embs[i],
   }));
 
-  // 5. אשכולות אחרונים (חלון 48ש') כבסיס לשיוך
+  // 5. אשכולות אחרונים (חלון 48ש') כבסיס לשיוך.
+  // חובה לעמד: PostgREST חוסם כל תשובה ב-1000 שורות (db-max-rows), ובלי עימוד
+  // הקוד ראה 1000 מתוך ~1700 אשכולות פעילים — כתבה על סיפור מתמשך לא מצאה את
+  // האשכול שלו ופתחה כפול. נמדדו 264 זוגות אשכולות עם דמיון >= SIM_MERGE שהיו
+  // אמורים להתמזג. בנוסף, בקשות קטנות ותחומות לא נחתכות ב-statement timeout,
+  // מה שהפיל שלוש ריצות. .order() נדרש לעימוד יציב — בלעדיו OFFSET יכול לדלג
+  // על שורות או להחזירן פעמיים. אותו דפוס כמו סריקת ה-URL-ים בשלב 3.
   const cutoff = new Date(now - TIME_WINDOW_HOURS * 3600000).toISOString();
-  const { data: recent, error: clErr } = await db
-    .from("clusters")
-    .select("id, centroid, topic, articles(source_id, title, published_at)")
-    .gte("last_updated_at", cutoff);
-  if (clErr) throw new Error(`load clusters: ${clErr.message}`);
+  const CL_PAGE = 1000;
+  type ClusterRow = {
+    id: string;
+    centroid: unknown;
+    topic?: string | null;
+    articles?: { source_id: string; title: string; published_at: string | null }[];
+  };
+  const recent: ClusterRow[] = [];
+  for (let from = 0; ; from += CL_PAGE) {
+    const { data, error: clErr } = await db
+      .from("clusters")
+      .select("id, centroid, topic, articles(source_id, title, published_at)")
+      .gte("last_updated_at", cutoff)
+      .order("id")
+      .range(from, from + CL_PAGE - 1);
+    if (clErr) throw new Error(`load clusters: ${clErr.message}`);
+    recent.push(...((data || []) as ClusterRow[]));
+    if (!data || data.length < CL_PAGE) break;
+  }
 
   const clusters: MemCluster[] = (recent || [])
     .filter((c) => c.centroid)

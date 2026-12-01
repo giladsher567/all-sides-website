@@ -6,6 +6,7 @@ import { fetchFeed, RawArticle } from "./rss";
 import { fetchTelegram } from "./telegram";
 import { batchEmbed, sameEvent, batchClassifyTopics } from "./gemini";
 import { cosine, updateCentroid, SIM_MERGE, SIM_NEW, TIME_WINDOW_HOURS } from "./clustering";
+import { pickRepresentativeTitle } from "./headline";
 
 interface SourceRow {
   id: string;
@@ -47,13 +48,9 @@ function feedUrls(rssUrl: string): string[] {
   }
 }
 
-// בחירת כותרת מייצגת: המקור הכי קרוב למרכז; שובר שוויון = החדש ביותר
+// בחירת כותרת מייצגת: הכותרת הכי "קונצנזוסית" באשכול (ראה lib/headline.ts)
 function pickRepresentative(members: MemCluster["members"]): string {
-  return [...members].sort((a, b) => {
-    const d = Math.abs(a.bias) - Math.abs(b.bias);
-    if (d !== 0) return d;
-    return (b.publishedAt || "").localeCompare(a.publishedAt || "");
-  })[0].title;
+  return pickRepresentativeTitle(members);
 }
 
 export interface IngestResult {

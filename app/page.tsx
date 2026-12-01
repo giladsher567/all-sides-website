@@ -1,5 +1,6 @@
 import Feed from "@/components/Feed";
-import { Cluster } from "@/lib/types";
+import { Cluster, BiasScore, biasBucket } from "@/lib/types";
+import { SourcePool } from "@/lib/bias";
 import { supabaseAnon } from "@/lib/supabase";
 
 // נקרא חי מ-Supabase. ISR: מתרענן כל 2 דקות (ה-ingestion רץ כל ~30 דק').
@@ -14,7 +15,27 @@ function trendingScore(c: Cluster): number {
 // כשל DB לא נבלע בשקט: מוחזר כ-error כדי שהמסך יבדיל בין "אין חדשות" ל"ה-DB נפל".
 interface FeedData {
   clusters: Cluster[];
+  pool?: SourcePool;
   error: string | null;
+}
+
+// כמה מקורות פעילים יש בכל צד — הבסיס לחישוב Blindspot (ראה lib/bias.ts).
+// כשל כאן לא מפיל את הפיד: בלי pool פשוט לא תוצג תגית Blindspot.
+async function getSourcePool(db: ReturnType<typeof supabaseAnon>): Promise<SourcePool | undefined> {
+  const { data, error } = await db
+    .from("sources")
+    .select("bias_security, access")
+    .eq("active", true);
+  if (error || !data) {
+    console.error("getSourcePool:", error?.message);
+    return undefined;
+  }
+  const pool: SourcePool = { left: 0, center: 0, right: 0 };
+  for (const s of data as { bias_security: BiasScore; access: string }[]) {
+    if (s.access === "none") continue; // מקור שלא נשאב לא יכול לסקר
+    pool[biasBucket(s.bias_security)] += 1;
+  }
+  return pool;
 }
 
 async function getClusters(): Promise<FeedData> {
@@ -27,6 +48,7 @@ async function getClusters(): Promise<FeedData> {
     return { clusters: [], error: "config" };
   }
 
+  const poolPromise = getSourcePool(db);
   const { data, error } = await db
     .from("clusters")
     .select(
@@ -71,12 +93,13 @@ async function getClusters(): Promise<FeedData> {
 
   return {
     clusters: clusters.sort((a, b) => trendingScore(b) - trendingScore(a)).slice(0, 60),
+    pool: await poolPromise,
     error: null,
   };
 }
 
 export default async function Home() {
-  const { clusters, error } = await getClusters();
+  const { clusters, pool, error } = await getClusters();
   const dateStr = new Date().toLocaleDateString("he-IL", {
     weekday: "long",
     day: "numeric",
@@ -109,7 +132,7 @@ export default async function Home() {
           </div>
         </div>
       ) : (
-        <Feed clusters={clusters} />
+        <Feed clusters={clusters} pool={pool} />
       )}
     </>
   );

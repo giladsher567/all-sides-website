@@ -3,12 +3,13 @@
 import { useEffect, useRef, useState } from "react";
 import { Cluster } from "@/lib/types";
 import StoryCard from "./StoryCard";
+import { SourcePool } from "@/lib/bias";
 
 // חייב להתאים ל-TOPICS ב-lib/gemini.ts
 const ALL = "הכל";
 const TOPIC_ORDER = ["פוליטיקה", "ביטחון", "פנים", "חוץ", "כלכלה", "משפט", "ספורט", "תרבות ובידור"];
 
-export default function Feed({ clusters }: { clusters: Cluster[] }) {
+export default function Feed({ clusters, pool }: { clusters: Cluster[]; pool?: SourcePool }) {
   const [active, setActive] = useState(ALL);
   const [stuck, setStuck] = useState(false);
   const sentinelRef = useRef<HTMLDivElement>(null);
@@ -67,7 +68,7 @@ export default function Feed({ clusters }: { clusters: Cluster[] }) {
             </p>
           ) : (
             shown.map((cluster, i) => (
-              <StoryCard key={cluster.id} cluster={cluster} lead={i === 0} />
+              <StoryCard key={cluster.id} cluster={cluster} lead={i === 0} pool={pool} />
             ))
           )}
         </main>

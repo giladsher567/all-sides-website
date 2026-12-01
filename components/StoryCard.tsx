@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Cluster, BiasBucket, biasBucket } from "@/lib/types";
-import { computeDistribution, bucketLabel } from "@/lib/bias";
+import { computeDistribution, bucketLabel, SourcePool } from "@/lib/bias";
 import BiasBar from "./BiasBar";
 
 const groupOrder: BiasBucket[] = ["left", "center", "right"];
@@ -18,19 +18,21 @@ function timeAgo(iso: string): string {
 export default function StoryCard({
   cluster,
   lead = false,
+  pool,
 }: {
   cluster: Cluster;
   lead?: boolean;
+  pool?: SourcePool;
 }) {
   const [expanded, setExpanded] = useState(false);
-  const dist = computeDistribution(cluster);
+  const dist = computeDistribution(cluster, pool);
 
   return (
     <article className={`story${lead ? " lead" : ""}`}>
       <div className="kicker">
         {cluster.topic && <span>{cluster.topic}</span>}
         {dist.blindspot && (
-          <span className="blindspot">· כמעט לא סוקר ב{bucketLabel[dist.blindspot]}</span>
+          <span className="blindspot">· לא סוקר ב{bucketLabel[dist.blindspot]}</span>
         )}
       </div>
 

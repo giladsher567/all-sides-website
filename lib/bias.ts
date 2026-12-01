@@ -10,9 +10,15 @@ export interface BiasDistribution {
   blindspot: BiasBucket | null; // צד שסיקר מתחת לסף — "כמעט לא סוקר"
 }
 
-const BLINDSPOT_THRESHOLD = 0.1; // צד עם פחות מ-10% מהסיקור
+// מספר המקורות הפעילים בכל צד — "המקורות האפשריים" שיכלו לסקר סיפור.
+export type SourcePool = Record<BiasBucket, number>;
 
-export function computeDistribution(cluster: Cluster): BiasDistribution {
+// כמה מקורות מהצד היינו מצפים לראות (לפי משקלו במאגר) כדי שהיעדרות מוחלטת
+// תיחשב Blindspot. 2 => הסיכוי שצד "פספס" סיפור במקרה הוא ~4%.
+// (מאגר נוכחי: 4 שמאל / 12 מרכז / 9 ימין → שמאל מ-13 מקורות, ימין מ-6.)
+const BLINDSPOT_MIN_EXPECTED = 2;
+
+export function computeDistribution(cluster: Cluster, pool?: SourcePool): BiasDistribution {
   const counts: Record<BiasBucket, number> = { left: 0, center: 0, right: 0 };
 
   // מקור ייחודי נספר פעם אחת (לא לפי מספר כתבות)
@@ -31,11 +37,15 @@ export function computeDistribution(cluster: Cluster): BiasDistribution {
     right: pct(counts.right),
   };
 
-  // Blindspot: רק בין שמאל לימין (מרכז לא רלוונטי ל"עיוורון" של צד)
+  // Blindspot: רק בין שמאל לימין (מרכז לא רלוונטי ל"עיוורון" של צד).
+  // לא לפי אחוזים מהסיקור — צד עם מעט מקורות במאגר תמיד ייראה "חסר" באחוזים.
+  // במקום: הצד לא סיקר בכלל, למרות שלפי גודלו במאגר היינו מצפים ל-2+ מקורות ממנו.
   let blindspot: BiasBucket | null = null;
-  if (total >= 3) {
+  const poolTotal = pool ? pool.left + pool.center + pool.right : 0;
+  if (pool && poolTotal > 0) {
     for (const side of ["left", "right"] as const) {
-      if (counts[side] / total < BLINDSPOT_THRESHOLD) blindspot = side;
+      const expected = total * (pool[side] / poolTotal);
+      if (counts[side] === 0 && expected >= BLINDSPOT_MIN_EXPECTED) blindspot = side;
     }
   }
 
